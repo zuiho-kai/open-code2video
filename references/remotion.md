@@ -1,11 +1,11 @@
 # 同一镜头表驱动画面与预览
 
-从 [模板](../templates/remotion-starter/story.json) 复制后再改。本模板读取根字段 `title`、`titleColor`、`pricePerSecond` 和 `shots`。普通项目单价可填 0。可选 `spec` 显式指定 width、height、fps、seconds。示例的 `palette` 是按柱子顺序循环的颜色。音频用 public 下的相对路径 `audio`，没有音乐就删除该键。
+从 [模板](../templates/remotion-starter/story.json) 复制后再改。本模板读取根字段 `title`、`titleColor` 和 `shots`。单价 `pricePerSecond` 可省略，默认 1。可选 `spec` 指定 width、height、fps、seconds。宽高各取 64–7680 的偶数，帧率为 1–120 fps。示例的 `palette` 是按柱子顺序循环的颜色。音频用 public 下的相对路径 `audio`，没有音乐就删除该键。
 
 | 字段 | 实际作用 |
 | --- | --- |
 | theme | orbit 使用样片的星环和宋体，plain 使用纯色背景，省略时用配色生成抽象线条。换题材时同时移除样例 src 和 audio |
-| kind、title、seconds | clip、chart、title、quote 之一。每镜至少 1 秒。长度为 seconds × fps 四舍五入到帧 |
+| kind、title、seconds | clip、chart、title、quote 之一。每镜可短于 1 秒，seconds × fps 四舍五入后至少为 1 帧 |
 | src | clip 必填，可在 title 或 quote 衬一条无声背景。先验证文件时长覆盖整个镜头 |
 | caption | 底部文字。建议短句，先看真实字体宽度。超过 32 字会触发复核 |
 | camera | 给导演和画板看的运镜提示。实际运动由镜头源文件实现 |

@@ -8,11 +8,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-import av
 from PIL import Image, ImageStat
 
 
-def contact_sheet(path, out, indices):
+def is_blank_gray(gray_img, allow_dark=False):
+    """Check an 8-bit luma image without penalizing small, bright titles."""
+    low, high = gray_img.getextrema()
+    if high < 24 or sum(gray_img.histogram()[:24]) >= .999 * gray_img.width * gray_img.height:
+        return not allow_dark
+    return high - low < 6 and ImageStat.Stat(gray_img).stddev[0] < 2
+
+
+def contact_sheet(path, out, indices, allow_dark=False):
     select = "+".join(f"eq(n\\,{i})" for i in indices)
     filters = (f"select='{select}',scale=416:234:force_original_aspect_ratio=decrease,"
                "pad=416:234:(ow-iw)/2:(oh-ih)/2,setsar=1,tile=3x3:padding=4:margin=4:color=0x10192e")
@@ -29,8 +36,8 @@ def contact_sheet(path, out, indices):
     with Image.open(out) as image:
         for i,n in enumerate(indices):
             x,y = 4+420*(i%3),4+238*(i//3)
-            stats = ImageStat.Stat(image.crop((x,y,x+416,y+234)).convert("L"))
-            if stats.mean[0] < 5 or stats.stddev[0] < 2:
+            gray = image.crop((x,y,x+416,y+234)).convert("L")
+            if is_blank_gray(gray, allow_dark):
                 warnings.append(f"Check blank frame {n}")
     return warnings
 
@@ -54,7 +61,8 @@ def timeline(shots, fps, count, warnings):
     return target
 
 
-def video_scan(path, crop, target, fps, count, spec, warnings):
+def video_scan(path, crop, target, fps, count, spec, warnings, allow_dark=False):
+    import av
     black, pts_errors, first, previous = [], [], None, None
     with av.open(str(path)) as movie:
         # A dropped frame lowers average_rate. Use the nominal cadence to locate the actual gap.
@@ -78,7 +86,7 @@ def video_scan(path, crop, target, fps, count, spec, warnings):
             # A 192x108 luma proxy bounds work per frame. Respect FFmpeg row padding.
             plane = frame.reformat(192, 108, format="gray").planes[0]
             gray = Image.frombytes("L", (192,108), bytes(plane), "raw", "L", plane.line_size, 1)
-            if sum(gray.histogram()[:16]) >= .98*192*108:
+            if is_blank_gray(gray, allow_dark):
                 black.append(n)
             if n == target[1]:
                 box = (0, 0, width, height//3) if target[0] == 0 else (0, height//5, width, height*4//5)
@@ -100,6 +108,7 @@ def video_scan(path, crop, target, fps, count, spec, warnings):
 
 
 def audio_scan(path, video, fps, required, warnings):
+    import av
     with av.open(str(path)) as movie:
         if not movie.streams.audio:
             if required:
@@ -140,7 +149,8 @@ def audio_scan(path, video, fps, required, warnings):
                 rms_dbfs=round(20*math.log10(rms),2) if rms else None)
 
 
-def check(path, out, story, deep=False):
+def check(path, out, story, deep=False, allow_dark=False):
+    import av
     plan = json.loads(story.read_text("utf-8-sig")) if story else {}
     spec = plan.get("spec", {})
     with av.open(str(path)) as movie:
@@ -150,12 +160,12 @@ def check(path, out, story, deep=False):
     if count < 9:
         raise ValueError("Need at least 9 frames")
     indices = [round(i*(count-1)/8) for i in range(9)]
-    warnings = contact_sheet(path, out, indices)
+    warnings = contact_sheet(path, out, indices, allow_dark)
     target = timeline(plan.get("shots", []), spec.get("fps", fps), count, warnings)
     result = dict(sheet=str(out), frames=count, fps=fps, indices=indices, warnings=warnings)
     if deep:
         crop = out.with_name("title.png")
-        video = video_scan(path, crop, target, fps, count, spec, warnings)
+        video = video_scan(path, crop, target, fps, count, spec, warnings, allow_dark)
         audio = audio_scan(path, video, fps, bool(plan.get("audio")), warnings)
         with path.open("rb") as source:
             digest = hashlib.file_digest(source, "sha256").hexdigest()
@@ -171,6 +181,7 @@ if __name__ == "__main__":
     p.add_argument("--story",type=Path)
     p.add_argument("--round",type=int,choices=[0,1,2],default=0)
     p.add_argument("--deep", action="store_true", help="Audit all frames and audio, save a 1:1 title crop")
+    p.add_argument("--allow-dark", action="store_true", help="Allow intentional black frames and dark fades")
     p.add_argument("--report", type=Path, help="Write portable JSON with file names only")
     a=p.parse_args()
     out = a.out or a.video.with_name("contact.jpg")
@@ -178,7 +189,7 @@ if __name__ == "__main__":
     used = [path.resolve() for path in paths if path]
     if len(set(used)) != len(used) or (a.report and a.report.suffix.lower() != ".json"):
         p.error("Use separate paths for inputs and outputs, with a .json report")
-    report=check(a.video, out, a.story, a.deep)
+    report=check(a.video, out, a.story, a.deep, a.allow_dark)
     report.update(round=a.round,repairs_left=2-a.round)
     if a.report:
         a.report.parent.mkdir(parents=True, exist_ok=True)

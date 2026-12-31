@@ -24,3 +24,23 @@ python ../../scripts/gen_clip.py --ref public/lead.png --prompt "一致的角色
 每镜请求 5 秒，所有角色镜头共用同一参考图。相同命令可恢复已记录的轮询。若创建请求后状态未知，先到服务商后台查账和任务，切勿删除 .job.json 自动重投。缓存、回执与密钥不进入交付包。
 
 接口参考 [Fal 队列](https://fal.ai/docs/documentation/model-apis/inference/queue)、[FLUX Schnell](https://fal.ai/models/fal-ai/flux/schnell/api) 和 [Kling 2.6 Pro](https://fal.ai/models/fal-ai/kling-video/v2.6/pro/image-to-video/api)。本地版只验证了模拟请求，未验证真实付费结果。
+
+### 选择视频模型
+
+默认 endpoint 为 `fal-ai/kling-video/v2.6/pro/image-to-video`。可通过 `VIDEO_MODEL` 环境变量或当前工作目录的 `.env` 文件设置视频模型，也可用 `--model` 为单次命令指定。优先级为 `--model` > 进程环境变量 `VIDEO_MODEL` > `.env` 中的 `VIDEO_MODEL` > 默认值。模型值必须是相对 fal 模型路径，不能是完整 URL、空值、以斜线开头、含 `..` 或控制字符的字符串。
+
+在模板目录的 `.env` 中设置，例如
+
+```dotenv
+VIDEO_MODEL=fal-ai/kling-video/v2.6/pro/image-to-video
+```
+
+单次命令覆盖，例如
+
+```sh
+python ../../scripts/gen_clip.py --ref public/lead.png --prompt "一致的角色和镜头动作" --model fal-ai/kling-video/v2.6/pro/image-to-video --out public/clips/new.mp4
+```
+
+可将该设置指向 fal 当前提供的较新 Kling、MiniMax / Hailuo 或 Seedance endpoint，无需固定使用 v2.6/pro。切换前先核对 endpoint 的 API schema 和账户权限。脚本仍发送 `prompt`、`duration="5"`、`generate_audio=false`、`start_image_url`，并要求返回 `video.url` 和完整 5 秒 MP4。字段不同的 endpoint 需要适配，单纯改名不保证兼容。此设置不捆绑服务或模型权重。
+
+选定模型仍参与 SHA-256 缓存键。`--import-clip` 保持离线，不读取 `VIDEO_MODEL` 配置，不提交远端任务。参考图模型保持 FLUX Schnell 不变。

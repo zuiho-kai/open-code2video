@@ -1,0 +1,154 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FORM / 01 · Local Director Kit</title>
+<style>
+  html,body {margin:0; width:100%; height:100%; background:#101c26; overflow:hidden}
+  body {display:grid; place-items:center}
+  canvas {display:block; max-width:100%; max-height:100%; object-fit:contain}
+</style>
+<script type="module">
+import * as T from './three.module.js';
+
+const defaults = {
+  title:'FORM / 01', subtitle:'A modular space for bright ideas.',
+  accentColor:'#a6f0d2', bgColor:'#101c26', fps:24, seconds:6, width:1280, height:720,
+  seed:7, cameraOrbitDeg:65, cameraElevation:0.32, palette:['#708b9b','#d3b895','#243b4a'],
+  callouts:[
+    {label:'ANODIZED SHELL',value:'Layered precision',start:0.05,end:0.38},
+    {label:'LUMINOUS CORE',value:'Light from within',start:0.34,end:0.72},
+    {label:'MODULAR RIBS',value:'Built to repeat',start:0.68,end:1.0}
+  ]
+};
+const config = {...defaults, ...window.__PRODUCT_CONFIG__};
+const {width,height} = config;
+document.title = config.title;
+const gpu = new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});
+gpu.setPixelRatio(1);
+gpu.setSize(width,height);
+gpu.shadowMap.enabled = true;
+gpu.shadowMap.type = T.PCFSoftShadowMap;
+gpu.toneMapping = T.ACESFilmicToneMapping;
+gpu.toneMappingExposure = 1.25;
+const canvas = document.createElement('canvas');
+canvas.width = width; canvas.height = height;
+document.body.appendChild(canvas);
+const ink = canvas.getContext('2d');
+const scene = new T.Scene();
+scene.background = new T.Color(config.bgColor);
+scene.fog = new T.Fog(config.bgColor,12,26);
+const camera = new T.OrthographicCamera(-4.6,4.6,4.6*height/width,-4.6*height/width,0.1,40);
+const hero = new T.Group();
+scene.add(hero);
+
+function metal(color,roughness=0.34) {
+  return new T.MeshStandardMaterial({color,metalness:0.72,roughness});
+}
+const shell = metal(config.palette[0]);
+const champagne = metal(config.palette[1],0.28);
+const dark = metal(config.palette[2],0.48);
+const core = new T.MeshStandardMaterial({color:config.accentColor,emissive:config.accentColor,
+  emissiveIntensity:0.65,metalness:0.18,roughness:0.24});
+function box(w,h,d,x,y,z,material) {
+  const mesh = new T.Mesh(new T.BoxGeometry(w,h,d),material);
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  hero.add(mesh);
+  return mesh;
+}
+// The slab layers and open ribs also read as a small architectural pavilion.
+box(3.3,0.18,2.1,0,0.09,0,dark);
+box(3.15,0.12,1.98,0,0.36,0,champagne);
+box(2.75,0.13,1.62,0,0.51,0,shell);
+box(2.52,0.66,1.38,0,0.94,0,core);
+box(3.12,0.17,1.98,0,1.42,0,shell);
+box(2.93,0.075,1.8,0,1.55,0,champagne);
+box(2.68,0.045,1.55,0,1.62,0,dark);
+for (let i=0;i<15;i++) {
+  const x = -1.39+i*2.78/14;
+  box(0.048,0.78,0.085,x,0.96,0.88,champagne);
+  box(0.048,0.78,0.085,x,0.96,-0.88,shell);
+}
+for (const x of [-1.38,1.38]) {
+  for (const z of [-0.62,-0.31,0,0.31,0.62]) box(0.075,0.78,0.045,x,0.96,z,shell);
+}
+// Seeded machining marks. No random state is consumed during frame rendering.
+let state = config.seed >>> 0;
+function random() {state=(Math.imul(1664525,state)+1013904223)>>>0; return state/4294967296;}
+for (let i=0;i<18;i++) box(0.008,0.004,0.55+random()*0.45,-1.2+i*0.14,1.645,0,dark);
+const floor = new T.Mesh(new T.PlaneGeometry(200,200),
+  new T.MeshStandardMaterial({color:config.bgColor,roughness:0.92,metalness:0.06}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+// A local radial texture adds a broad, soft contact shadow beneath the hard geometry.
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width=128; shadowCanvas.height=128;
+const shadowInk=shadowCanvas.getContext('2d');
+const gradient=shadowInk.createRadialGradient(64,64,4,64,64,64);
+gradient.addColorStop(0,'rgba(0,0,0,0.48)'); gradient.addColorStop(1,'rgba(0,0,0,0)');
+shadowInk.fillStyle=gradient; shadowInk.fillRect(0,0,128,128);
+const contact=new T.Mesh(new T.PlaneGeometry(6.2,4.2),new T.MeshBasicMaterial({
+  map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));
+contact.rotation.x=-Math.PI/2; contact.position.y=0.008; scene.add(contact);
+scene.add(new T.HemisphereLight('#e4f2ff',config.bgColor,2));
+function light(color,intensity,x,y,z) {
+  const lamp=new T.DirectionalLight(color,intensity);
+  lamp.position.set(x,y,z); scene.add(lamp); return lamp;
+}
+const key=light('#fff0dd',4,-3,7,5);
+key.castShadow=true; key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:0.5,far:20});
+key.shadow.normalBias=0.025; key.shadow.bias=-0.0002;
+light('#a6cfff',1.8,5,3,1);
+light(config.accentColor,4,0,4,-5);
+const glow=new T.PointLight(config.accentColor,2.5,4,2);
+glow.position.set(0,0.75,1.1); scene.add(glow);
+
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp(x); return x*x*(3-2*x);};
+function text(value,x,y,size,color,weight=400,maxWidth=460) {
+  ink.fillStyle=color; ink.font=`${weight} ${size}px Arial, sans-serif`;
+  ink.fillText(String(value),x,y,maxWidth);
+}
+window.renderAtFrame = (frame,totalFrames=Math.round(config.fps*config.seconds)) => {
+  if (!Number.isInteger(totalFrames)||totalFrames<1||!Number.isInteger(frame)||frame<0||frame>=totalFrames)
+    throw Error('Frame must be inside the clip');
+  const p=totalFrames===1?0:frame/(totalFrames-1);
+  const angle=0.48+(p-0.5)*config.cameraOrbitDeg*Math.PI/180;
+  const target=new T.Vector3(-1.5*Math.cos(angle),0.9,1.5*Math.sin(angle));
+  camera.position.copy(target).add(new T.Vector3(Math.sin(angle)*9,Math.tan(config.cameraElevation)*9,Math.cos(angle)*9));
+  camera.lookAt(target);
+  core.emissiveIntensity=0.65+0.09*Math.sin(p*Math.PI*2);
+  gpu.render(scene,camera);
+  if (gpu.getContext().isContextLost()) throw Error('WebGL context lost');
+  ink.setTransform(1,0,0,1,0,0); ink.globalAlpha=1;
+  ink.drawImage(gpu.domElement,0,0);
+  // Text uses a fixed design grid, so capture and browser preview share the same layout.
+  ink.save(); ink.scale(width/1280,height/720);
+  text('LOCAL DIRECTOR / PRODUCT STUDY',64,92,13,config.accentColor,600);
+  text(config.title,60,231,58,'#f2f6f5',600,445);
+  text(config.subtitle,64,274,19,'#b9cbd1',400,420);
+  ink.fillStyle=config.accentColor; ink.fillRect(64,310,64,2);
+  const active=config.callouts.filter(c=>p>=c.start && (p<c.end || (p===1 && c.end===1)));
+  active.forEach((c,i)=>{
+    const fade=Math.min(smooth((p-c.start)/0.035),c.end===1?1:smooth((c.end-p)/0.035));
+    ink.globalAlpha=fade;
+    const y=420+i*76;
+    text(c.label,64,y,12,config.accentColor,600,410);
+    text(c.value,64,y+31,24,'#f2f6f5',400,410);
+  });
+  ink.globalAlpha=1;
+  text('FORM, MATERIAL, LIGHT',64,662,11,'#839aa6',600);
+  text(`${String(frame+1).padStart(3,'0')} / ${totalFrames}`,1080,662,12,'#839aa6',400,150);
+  ink.restore();
+  return canvas.toDataURL('image/png');
+};
+// Capture sets this flag before loading. Preview animation never runs in capture mode.
+window.renderAtFrame(0);
+if (!window.__PRODUCT_CAPTURE__) {
+  const start=performance.now(), frames=Math.round(config.fps*config.seconds);
+  function preview(now) {
+    window.renderAtFrame(Math.floor((now-start)*config.fps/1000)%frames,frames);
+    requestAnimationFrame(preview);
+  }
+  requestAnimationFrame(preview);
+}
+</script>

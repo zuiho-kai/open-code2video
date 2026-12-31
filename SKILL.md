@@ -16,14 +16,14 @@ description: 把创意、脚本或素材做成可编辑视频，规划镜头与�
 | 一句话变成一条叙事线 | [导演与拆镜](references/directing.md) | 模板 story.json |
 | 构图、机位、视觉连续性 | [摄影](references/cinematography.md)、[角色与美术](references/visual-style.md) | [Canvas 角色与烟花](assets/anime/README.md) |
 | 动效、数字、字幕、局部改稿 | [运动设计](references/motion-design.md)、[总装与镜头字段](references/remotion.md) | [Video.tsx](templates/remotion-starter/Video.tsx) |
-| 浏览器三维与着色 | [Three.js](references/threejs.md)、[GLSL](references/shader.md) | [轨道日出](assets/orbit/README.md) |
-| 实体遮挡、真实投影或公式推导 | [Blender](references/blender.md) 或 [Manim](references/manim.md) | 只读所需引擎的代码示例 |
-| 对齐已有音乐或验证音轨 | [音画同步](references/audio.md) | [重音定位器](assets/accents.py) |
+| 浏览器三维与着色 | [Three.js](references/threejs.md)、[GLSL](references/shader.md) | [产品 3D 套件](templates/product-3d/README.md)、[轨道日出](assets/orbit/README.md) |
+| 实体遮挡、真实投影或公式推导 | [Blender](references/blender.md) 或 [Manim](references/manim.md) | [黏土定格套件](templates/clay-stopmotion/README.md) |
+| 合成拟音、对齐已有音乐或验证音轨 | [音画同步](references/audio.md) | [立体声拟音](assets/foley.py)、[重音定位器](assets/accents.py) |
 | 质检、复查和交付比较 | [验收](references/quality.md) | [check_frames.py](scripts/check_frames.py) |
 
 ## 制作顺序
 
-1. **一次检查环境。** 确认可用引擎、已有素材和中文字体。新项目复制 `templates/remotion-starter`，跳过 node_modules、out、.env 和缓存。在副本安装 npm 锁定依赖，Python 使用 SKILL/requirements.txt。保留项目已有技术栈。只为用得到的引擎准备额外依赖。
+1. **一次检查环境。** 确认可用引擎、已有素材和中文字体。新项目复制 `templates/remotion-starter`，跳过 node_modules、out、.env 和缓存。在副本安装 npm 锁定依赖。先运行 `python -m venv .venv`，激活虚拟环境后再用 `python -m pip install -r "SKILL/requirements.txt"` 安装依赖，避免 macOS Homebrew 和 Ubuntu 24.04+ 的 PEP 668 `externally-managed-environment` 错误。保留项目已有技术栈。只为用得到的引擎准备额外依赖。
 2. **一份镜头表。** 写 `story.json`。先固定分辨率、帧率、总帧数。让每镜自带秒数、用途、素材、字幕、运镜、触发帧 cue 和检查帧 look。画板和渲染都读它。模板为横版 1280×720、24 fps。改画幅时同时调整布局、元数据和验收规格。避免把示例角色或音乐带进无关题材。
 3. **准备画面。** 优先用获准的素材和本地代码。角色外形、灯光、镜头数学、排版函数只定义一次。固定种子，所有动作都是指定帧的函数，不能依赖上一次播放位置。程序镜头先查关键姿态再烘焙。免费任务禁用远端素材生成。见 [本地导入与可选服务](references/media.md)。
 4. **先看再导出。** 下列命令的 cwd 是工程副本，把 SKILL 替换为真实路径。先执行前两条并打开 `out/proof.jpg`，对照任务逐镜检查。需要手绘式分镜时去掉 `--preview`。保留手工改动过的画板，必要时换输出名。预览合格再执行后两条。

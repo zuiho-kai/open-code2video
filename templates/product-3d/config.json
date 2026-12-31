@@ -1,0 +1,19 @@
+{
+  "title": "FORM / 01",
+  "subtitle": "A modular space for bright ideas.",
+  "accentColor": "#a6f0d2",
+  "bgColor": "#101c26",
+  "fps": 24,
+  "seconds": 6,
+  "width": 1280,
+  "height": 720,
+  "seed": 7,
+  "cameraOrbitDeg": 65,
+  "cameraElevation": 0.32,
+  "palette": ["#708b9b", "#d3b895", "#243b4a"],
+  "callouts": [
+    {"label": "ANODIZED SHELL", "value": "Layered precision", "start": 0.05, "end": 0.38},
+    {"label": "LUMINOUS CORE", "value": "Light from within", "start": 0.34, "end": 0.72},
+    {"label": "MODULAR RIBS", "value": "Built to repeat", "start": 0.68, "end": 1.0}
+  ]
+}

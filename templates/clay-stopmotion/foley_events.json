@@ -1,0 +1,8 @@
+[
+  {"time": 0.0, "type": "footstep", "gain": 0.32, "pan": -0.08, "seed": 7},
+  {"time": 0.3333333333, "type": "pop", "gain": 0.48, "pan": -0.08, "seed": 8},
+  {"time": 0.6666666667, "type": "thud", "gain": 0.42, "pan": 0.0, "seed": 9},
+  {"time": 1.3333333333, "type": "pop", "gain": 0.45, "pan": 0.08, "seed": 10},
+  {"time": 1.6666666667, "type": "thud", "gain": 0.38, "pan": 0.08, "seed": 11},
+  {"time": 1.75, "type": "bell", "gain": 0.12, "pan": 0.0, "seed": 12}
+]

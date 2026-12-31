@@ -2,17 +2,20 @@
 import argparse, base64, io, json, math, subprocess
 from pathlib import Path
 
-def proofs(script, story, dest):
+def proofs(story_path, story, dest):
     """Review actual composition frames before a full encode. All indices are zero based."""
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
     import av
+    story_path, dest = story_path.resolve(), dest.resolve()
+    story_dir = story_path.parent
+    public = (story_dir / "public").resolve()
     spec, rows, start = story.get("spec", {}), [], 0
     fps = spec.get("fps", 24)
     for i, shot in enumerate(story["shots"], 1):
         n = math.floor(shot["seconds"]*fps+.5)
         if "src" in shot:
-            p = (Path("public") / shot["src"]).resolve()
-            if not p.is_relative_to(Path("public").resolve()): raise ValueError("Use relative media paths in public/")
+            p = (public / shot["src"]).resolve()
+            if not p.is_relative_to(public): raise ValueError("Use relative media paths in public/")
             with av.open(str(p)) as source:
                 stream = source.streams.video[0]
                 if stream.duration and float(stream.duration*stream.time_base)+.001 < n/fps:
@@ -22,15 +25,16 @@ def proofs(script, story, dest):
             raise ValueError(f"Shot {i} has an invalid local frame")
         rows.extend((i,start+f) for f in look)
         start += n
-    if spec.get("seconds") and round(spec["seconds"]*fps)!=start: raise ValueError("Shot table duration mismatch")
+    if "seconds" in spec and math.floor(spec["seconds"]*fps+.5)!=start: raise ValueError("Shot table duration mismatch")
     dest.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["node","preview.cjs",script,dest,*[str(f) for _,f in rows]],check=True,timeout=300)
+    subprocess.run(["node", "preview.cjs", story_path, dest, *[str(f) for _,f in rows]],
+                   cwd=story_dir, check=True, timeout=300)
     grid = Image.new("RGB",(4*400,252*math.ceil(len(rows)/4)),"#091426")
     thumbs, pen = {}, ImageDraw.Draw(grid)
     for k,(i,f) in enumerate(rows):
         x,y=k%4*400,k//4*252
         with Image.open(dest/f"{f}.png") as picture:
-            tile = picture.convert("RGB").resize((768,432), Image.Resampling.LANCZOS)
+            tile = ImageOps.pad(picture.convert("RGB"), (768,432), Image.Resampling.LANCZOS, color="#091426")
             grid.paste(tile.resize((392,221), Image.Resampling.LANCZOS),(x+4,y+3))
             pen.text((x+12,y+226),f"SHOT {i:02}     F {f:04}     {f/fps:.2f} s",font=ImageFont.load_default(16),fill="#beecf1")
             data = io.BytesIO()
@@ -121,6 +125,7 @@ if __name__ == "__main__":
     p.add_argument("-o", "--output", type=Path, required=True)
     p.add_argument("--preview", action="store_true", help="Render the look frames locally and embed them in the board")
     args = p.parse_args()
+    args.output = args.output.resolve()
     story = json.loads(args.story.read_text(encoding="utf-8-sig"))
     result = storyboard(story, proofs(args.story, story, args.output.parent/"look") if args.preview else None)
     args.output.parent.mkdir(parents=True, exist_ok=True)

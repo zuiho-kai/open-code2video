@@ -4,11 +4,19 @@ from pathlib import Path
 from tempfile import mkstemp
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
-import av
 from PIL import Image
 
 STILL = "fal-ai/flux/schnell"
 VIDEO = "fal-ai/kling-video/v2.6/pro/image-to-video"
+
+
+def dotenv(name, default=""):
+    env = Path(".env")
+    if env.is_file():
+        for line in env.read_text("utf-8-sig").splitlines():
+            if line.startswith(name + "="):
+                return line.partition("=")[2].strip().strip("\"'")
+    return default
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -42,11 +50,7 @@ def fetch(url, token=None, payload=None):
 
 
 def generate(model, payload, receipt):
-    env = Path(".env")
-    token = os.getenv("VIDEO_API_KEY", "").strip()
-    if not token and env.is_file():
-        token = next((s[14:].strip().strip("\"'") for s in env.read_text("utf-8-sig").splitlines()
-                      if s.startswith("VIDEO_API_KEY=")), "")
+    token = os.getenv("VIDEO_API_KEY", "").strip() or dotenv("VIDEO_API_KEY")
     if not token or not token.isascii() or not token.isprintable():
         raise ValueError("Set VIDEO_API_KEY in the environment or .env, or use --import-clip")
     if not receipt.exists():
@@ -80,8 +84,11 @@ def picture(blob):
 
 
 def produce(args, prompt, output, still):
+    if args.prompt:
+        import av  # Check the decoder before submitting either part of a video job.
+
     source = "local" if args.import_clip else "fal"
-    model = "import" if args.import_clip else STILL if still else VIDEO
+    model = "import" if args.import_clip else STILL if still else args.model
     payload = dict(prompt=prompt, image_size="landscape_16_9", output_format="png", num_images=1)
     if not still:
         if args.ref.stat().st_size > 10 * 2**20:
@@ -122,6 +129,7 @@ def main():
     p.add_argument("--prompt", help="Action for the five-second clip")
     p.add_argument("--ref", type=Path)
     p.add_argument("--import-clip", type=Path, help="Use an existing five-second MP4 offline")
+    p.add_argument("--model", help="fal video model endpoint (overrides VIDEO_MODEL)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cache-dir", type=Path, default=Path(".cache/clips"))
     a = p.parse_args()
@@ -135,6 +143,14 @@ def main():
         p.error("A generated --ref must be a PNG")
     if a.import_clip and a.import_clip.stat().st_size > 128 * 2**20:
         p.error("Import exceeds 128 MiB")
+    if a.model is None and a.prompt and not a.import_clip:
+        a.model = os.getenv("VIDEO_MODEL")
+        if a.model is None:
+            a.model = dotenv("VIDEO_MODEL", VIDEO)
+    if a.model is not None and (not a.model.isascii() or ".." in a.model
+            or any(part in ("", ".") for part in a.model.split("/"))
+            or any(not (c.isalnum() or c in "-_/.") for c in a.model)):
+        p.error("--model / VIDEO_MODEL must be a relative fal model path without '..' or control characters")
     if a.portrait:
         produce(a, a.portrait, a.ref or a.out, True)
     if a.prompt:

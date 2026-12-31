@@ -5,8 +5,12 @@ const {openBrowser,selectComposition,renderStill}=require('@remotion/renderer');
 async function proof(){
   const [story,folder,...numbers]=process.argv.slice(2);
   const inputProps=JSON.parse(fs.readFileSync(story,'utf8').replace(/^\uFEFF/,''));
-  const browserExecutable=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium']
+  const {CHROME_PATH, LOCALAPPDATA, ProgramFiles}=process.env;
+  const browserExecutable=[CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    LOCALAPPDATA && path.join(LOCALAPPDATA,'Google/Chrome/Application/chrome.exe'),
+    ...[ProgramFiles,process.env['ProgramFiles(x86)']].map(dir=>dir && path.join(dir,'Microsoft/Edge/Application/msedge.exe')),
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium',
+    '/snap/bin/chromium','/var/lib/flatpak/exports/bin/org.chromium.Chromium']
     .find(p=>p && fs.existsSync(p));
   const outDir=fs.mkdtempSync(path.join(os.tmpdir(),'c2v-proof-'));
   let browser;
