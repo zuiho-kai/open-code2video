@@ -1,55 +1,159 @@
-# Code2Video Skill 0.3.0
+# Code2Video Skill v0.3.0
 
-把一段创意交给编程助手，拿到可改的镜头表、画面源码、Excalidraw 分镜和带质检记录的 MP4。可以只做一个程序镜头，也可以用 Remotion 合成完整作品。模板带齐《窗外是星海》的画面和配乐，复现样片无需视频服务或密钥。
+让 Codex 或 Claude Code 把一句话拍成短片。你可以拿到 MP4，也可以打开镜头表、分镜和画面源码，单独改一个动作、一段字幕或一次运镜。
 
-> 烟花夜的教室里，学生最后一笔画出一颗星。星光落到掌心，镜头跟着她的视线进入星海。用三根柱子解释生成画面的成本，最后在轨道日出上留一句话。
+**[安装 Skill](#安装-skill)** · [开始创作](#开始创作) · [运行内置样片](#运行内置样片) · [修改镜头](#修改镜头) · [SKILL.md](SKILL.md)
 
-## 在助手中使用
+## 一句话生成《生面大逃亡》
 
-将整个源码目录放进项目的 `.agents/skills/code2video-skill`（Codex）或 `.claude/skills/code2video-skill`（Claude Code）。确认目录内第一层是 [SKILL.md](SKILL.md)。新开项目会话，点名使用 code2video-skill。也可以直接按下文运行模板。
+新开的 Codex 会话从空目录开始，只收到下面这一句话。短片先在本地完成，作者验收后才公开。
 
-尝试一句与样片无关的要求，比如“只用本地代码做一条 7 秒周末跑量回顾，用三根柱子显示 3、5、8 公里，最后写‘下一站，十公里。’”。替换剧本时移除样片的 audio、theme 和 src，避免带入角色、配乐或星空。
+> 请用 `$code2video-skill` 从零制作一部带原创音效的 30 秒黏土定格喜剧短片，讲面包店里一团不想进烤箱的面团如何逃跑，全片不复用任何示例素材，也不对外发布。
 
-## 复现 30 秒样片
+[![《生面大逃亡》全片动态预览。面团从烤盘挣脱，踩着擀面杖一路逃跑。点击下载带原声的 MP4。](docs/demo/bun-escape.webp)](https://github.com/zuiho-kai/open-code2video/raw/refs/heads/master/docs/demo/bun-escape.mp4)
 
-使用 Python 3.11+ 虚拟环境、Node.js 22 或 24、npm、中文字体与 Chrome。首次安装依赖需要软件源或本地缓存。以下三行从源码目录开始。
+**[下载有声原片 MP4](https://github.com/zuiho-kai/open-code2video/raw/refs/heads/master/docs/demo/bun-escape.mp4)** · 30 秒 · 1280 × 720 · 24 fps · 17.7 MB
+
+上方是完整的静音预览。打开原片，听听面团挣脱烤盘时的“啵”声，以及它在擀面杖上越踩越快的九次脚步声。
+
+<details>
+<summary>这次创作中，哪些决定是 Codex 自己做的？</summary>
+
+提示词给了主角、动机、时长和风格。面团怎样逃跑、最后藏在哪里，连同八个镜头的机位和节奏，都由 Codex 配合 v0.3.0 自行设计。过程中没有追加创作提示，也没有提供旧片素材。
+
+- **画面**　用 Python 在 Blender 中搭建面包店和角色，拍摄 360 个姿势，每个姿势保留两帧。
+- **声音**　用 Python 和 NumPy 合成烤箱铃、脚步和喷嚏等立体声拟音。全片没有对白和配乐。
+- **复查**　逐格检查时发现汗珠和五官偶尔异常放大。会话单独重拍了 17 个姿势，再用 Remotion 合成。最终 720 帧均可解码，声音和画面都为 30.000 秒。
+
+仓库收录了[成片](docs/demo/bun-escape.mp4)和[动态预览](docs/demo/bun-escape.webp)。重新输入同一句话时，故事和镜头可能不同。想复现固定画面，可以运行[内置样片](#运行内置样片)。
+
+</details>
+
+## 安装 Skill
+
+选择你使用的助手，在终端运行对应的一条命令。以下写法适用于 Windows PowerShell、macOS 和 Linux。安装后，在你准备存放视频的项目目录里开启新会话。
+
+### Codex
+
+```sh
+git clone --depth 1 https://github.com/zuiho-kai/open-code2video.git "$HOME/.agents/skills/code2video-skill"
+```
+
+在 Codex 中输入 `$code2video-skill` 选择技能。若已经安装在 `~/.codex/skills/code2video-skill` 且能找到它，保留现有安装即可。[Codex 技能目录说明](https://developers.openai.com/codex/skills/)
+
+### Claude Code
+
+```sh
+git clone --depth 1 https://github.com/zuiho-kai/open-code2video.git "$HOME/.claude/skills/code2video-skill"
+```
+
+在 Claude Code 中输入 `/code2video-skill`，后面跟上你的要求。[Claude Code 技能说明](https://code.claude.com/docs/en/skills)
+
+<details>
+<summary>不用 Git、只装到一个项目，或更新已有安装</summary>
+
+- **下载 ZIP**　[下载源码](https://github.com/zuiho-kai/open-code2video/archive/refs/heads/master.zip)，将解压后的 `open-code2video-master` 文件夹改名为 `code2video-skill`，放入上方对应的 `skills` 目录。这个仓库使用 SHA-256 格式，旧版 Git 如果提示不支持该格式，也可用这个方法。
+- **只给当前项目用**　把完整文件夹放到项目的 `.agents/skills/code2video-skill/` 或 `.claude/skills/code2video-skill/`。确认打开这个目录就能看到 `SKILL.md`，旁边还有 `scripts/`、`templates/` 和 `references/`。
+- **更新**　用 Git 安装的用户可在安装目录运行 `git pull --ff-only`。用 ZIP 安装时，先备份自己的修改，再替换文件。更新后重开会话。
+
+</details>
+
+## 开始创作
+
+在空项目里打开助手，把对应的一行粘贴到对话框。第一次可以先做一条 7 秒短片。
+
+**用 Codex 做跑步周报**
+
+```text
+$code2video-skill 只用本地代码做一条 7 秒的跑步周报，用三根柱子依次展示周一 3 公里、周三 5 公里、周六 8 公里，结尾写“下一站，十公里。”，导出 MP4 和可编辑分镜。
+```
+
+**用 Claude Code 做倒计时片头**
+
+```text
+/code2video-skill 用本地代码制作 7 秒的电影社片头，黑底白字，从 5 倒数到 1，每秒换一个数字，最后两秒让“今晚开映”像放映机亮灯一样浮现，导出 MP4。
+```
+
+两个例子都可以换用另一款助手，只需替换开头的技能调用方式。想先看分镜，可以加上“先给我看关键帧拼图，等我确认再导出”。拿到周报后，可以继续说“只把周六改成 10 公里，保留配色、机位和片长，另存新版”。
+
+### 按需准备工具
+
+| 你想做什么 | 本机准备 |
+| --- | --- |
+| 先写镜头表、生成分镜草图 | Python 3.11 或更高版本。草图脚本只用标准库 |
+| 制作动态图表、预览并导出多镜短片 | Node.js 22 或 24、npm、Chrome 或 Chromium、中文字体。预览拼图和逐帧质检还需要 [Python 依赖](requirements.txt) |
+| 尝试《生面大逃亡》这样的三维定格片 | 另装 Blender，本片使用 4.5.9。程序拟音使用 NumPy |
+| 使用自己的图片、视频或音乐 | 把有权使用的文件放在项目里，在需求中写明文件名和用途。参见[素材导入](references/media.md) |
+
+上述本地流程无需视频生成服务密钥。首次安装依赖需要访问软件源或已有本地缓存。编程助手使用你自己的模型与账号。
+
+## 运行内置样片
+
+仓库自带的 **《窗外是星海》** 是一条可复现的 30 秒样片，包含两段手绘风动画、一张动态图表和一段轨道日出。三段视频与配乐都在模板里，运行时无需 Blender。
+
+### 1. 打开源码目录
+
+已经在含有 `SKILL.md` 的源码根目录时，直接进入第 2 步。要单独保留一份可修改的工作副本，在终端运行以下命令。
+
+```sh
+git clone --depth 1 https://github.com/zuiho-kai/open-code2video.git code2video-demo
+cd code2video-demo
+```
+
+### 2. 安装依赖，生成分镜
+
+建议在源码根目录运行 `python -m venv .venv` 创建虚拟环境。Windows PowerShell 用 `.\.venv\Scripts\Activate.ps1` 激活，macOS 或 Linux 用 `source .venv/bin/activate`。下列命令执行后留在 `templates/remotion-starter` 目录。
 
 ```sh
 python -m pip install -r requirements.txt
 cd templates/remotion-starter
 npm ci
-```
-
-在当前目录做首次预览。浏览器不在常见位置时，将 CHROME_PATH 设为可执行文件的完整路径。Windows 若阻止 npm.ps1，可以调用 npm.cmd。
-
-```sh
 npm run typecheck
 python ../../scripts/gen_board.py story.json --preview -o out/story.excalidraw
 ```
 
-打开 `out/proof.jpg`，检查笔尖、手掌、图表和片尾的分行。真实帧已嵌入分镜，每镜的标题、时长、说明是可编辑元素，双击组内文字可单独修改。分镜从剧本单向生成，请给手工修改过的画板另存副本。不加 --preview 时可在拿到素材前先生成草图。
+打开 `out/proof.jpg` 看 8 张关键帧，检查人物、图表和片尾文字。要编辑分镜，把 `out/story.excalidraw` 拖进 Excalidraw。手工修改的分镜请另存，重新生成会覆盖同名文件。
+
+### 3. 导出并检查
 
 ```sh
 npm run render
 python ../../scripts/check_frames.py out/final.mp4 --story story.json --deep --report out/qa.json
-npm run studio
 ```
 
-检查 `out/contact.jpg`、`out/title.png` 和 `out/qa.json`。启动 Studio 后看 Film，在编辑器中保存 [story.json](templates/remotion-starter/story.json) 即可看变化。关闭用 Ctrl+C。需要重做时先另存旧片，再更新分镜与视频。工具输出名会被复用。
+| 模板目录下的文件 | 用途 |
+| --- | --- |
+| `out/final.mp4` | 播放成片 |
+| `out/contact.jpg` 和 `out/title.png` | 检查九宫格和原尺寸文字局部 |
+| `out/qa.json` | 查看帧数、时间戳、音轨和黑帧检查。`ok` 为 `true` 表示通过 |
 
-## 改片子，从这里入手
+<details>
+<summary>常见问题和更快的试跑方式</summary>
+
+- **只想先看草图**　在源码根目录运行 `python scripts/gen_board.py templates/remotion-starter/story.json -o out/story.excalidraw`，可跳过 npm 和浏览器。
+- **只想导出视频**　在 `templates/remotion-starter` 下依次运行 `npm ci` 和 `npm run render`。这两步使用模板自带的素材。
+- **命令找不到**　macOS 或 Linux 可以用 `python3` 替代 `python`。Windows PowerShell 若阻止 `npm.ps1`，把 `npm` 换成 `npm.cmd`。
+- **无法启动浏览器**　将 `CHROME_PATH` 指向 Chrome 或 Chromium 可执行文件。预览需要本机进程能通过 `127.0.0.1` 与浏览器通信。
+- **质检返回 2**　查看 `out/qa.json` 的 `warnings`，结合拼图定位对应镜头，再修改和复验。
+
+</details>
+
+## 修改镜头
+
+在 `templates/remotion-starter` 下运行 `npm run studio`，选择 `Film`。编辑 [story.json](templates/remotion-starter/story.json) 并保存，即可预览效果。按 `Ctrl+C` 退出。
 
 | 想做什么 | 修改与检查 |
 | --- | --- |
-| 改标题颜色和假设单价 | titleColor 改为 #ff655f，pricePerSecond 改为 1.2。示例金额变成 36、24、12 元，末段差额变为 24 元 |
-| 改节奏 | 每镜 seconds 决定长度，cue 是镜内动作起始帧，look 是检查帧。合计时长同步改 spec.seconds |
+| 改标题颜色和假设单价 | 将 `titleColor` 改为 `"#ff655f"`，`pricePerSecond` 改为 `1.2`。示例金额变成 36、24、12 元 |
+| 改节奏 | 每镜的 `seconds` 决定长度。`cue` 是镜内动作帧，`look` 是预览取样帧。镜头总时长要与 `spec.seconds` 一致 |
+| 换成新题材 | 换掉 `audio` 和每个 `clip` 的 `src`，或移除不用的镜头。`theme` 设为 `plain` 可去掉星空背景 |
 | 调整人物、烟花、笔迹 | [Canvas 双镜生成器](assets/anime/README.md) 固定种子，复用同一套人物曲线，可按帧预览 |
-| 调轨道、太阳和流星 | [Three.js 与 GLSL 生成器](assets/orbit/README.md) 可单独输出 PNG 和 MP4，保持左侧暗部留给文字 |
-| 分析已有音乐 | [音画同步](references/audio.md) 输出镜内重音候选，试听后写入 cue |
+| 调轨道、太阳和流星 | [Three.js 与 GLSL 生成器](assets/orbit/README.md) 可单独输出 PNG 和 MP4 |
+| 分析已有音乐 | [音画同步](references/audio.md) 输出镜内重音候选，试听后写入 `cue` |
 | 定制新构图 | [镜头字段](references/remotion.md) 和 [总装代码](templates/remotion-starter/Video.tsx) |
-| 同钟对比前后版本 | `python ../../assets/compare.py old.mp4 out/final.mp4 story.json -o out/compare.mp4`。只保留右侧声音，传入两条相同帧数与帧率的 16:9 视频 |
+| 同步比较两版 | `python ../../assets/compare.py old.mp4 out/final.mp4 story.json -o out/compare.mp4`。传入两条同帧数、同帧率的 16∶9 视频，仅保留右侧声音 |
 
-本例的图表采用每秒 1 元这个假设，仅示意生成秒数和金额之间的关系。内置的三条片源都用本地代码绘制。配乐是本项目上一版已使用的 Sound 原创生成音轨。
+样片图表假设每秒 1 元，用于说明生成时长与金额的关系。配乐为本项目使用 Sound 生成的原创音轨。
 
 ## 从公开方法到本地实现
 
