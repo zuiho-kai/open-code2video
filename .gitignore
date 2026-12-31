@@ -1,0 +1,16 @@
+node_modules/
+.cache/
+.env
+.env.*
+!.env.example
+out/
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+*.part
+.venv/
+assets/anime/output/
+assets/orbit/check-*.png
+assets/orbit/preview-*.png
+assets/orbit/*.mp4

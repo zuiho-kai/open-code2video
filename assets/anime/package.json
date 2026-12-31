@@ -1,0 +1,19 @@
+{
+  "name": "fireworks-and-stars-art-source",
+  "version": "0.3.0",
+  "private": true,
+  "description": "烟花夜自习与抬头望星空的两个原创逐帧动画镜头",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  },
+  "scripts": {
+    "check": "node --check render.cjs && node render.cjs 1 check && node render.cjs 2 check",
+    "still": "node render.cjs 1 frame 44 && node render.cjs 2 frame 78",
+    "preview": "node render.cjs 1 preview && node render.cjs 2 preview",
+    "render": "node render.cjs 1 video && node render.cjs 2 video"
+  }
+}

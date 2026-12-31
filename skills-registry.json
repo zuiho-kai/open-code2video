@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "checked": "2026-12-31",
+  "codeModel": {
+    "default": "host",
+    "optional": [
+      "SenseNova-6.8-Code2Video"
+    ],
+    "integration": "Host configuration only. No bundled inference."
+  },
+  "skills": [
+    {
+      "name": "nano-code2video",
+      "use": "统一镜头表、关键帧预览、整片验收",
+      "url": "https://github.com/NVlabs/nanolize/blob/main/nano-code2video/skill/SKILL.md",
+      "gitBlob": "97579dfa89880113ec0178e7715288c111c1d958",
+      "local": "references/quality.md"
+    },
+    {
+      "name": "threejs-shaders",
+      "use": "GLSL 着色器和统一变量",
+      "url": "https://github.com/CloudAI-X/threejs-skills/blob/main/skills/threejs-shaders/SKILL.md",
+      "gitBlob": "f07d22c6cca65e148915b9dabde7aaaa77514994",
+      "local": "references/shader.md"
+    },
+    {
+      "name": "blender-scene-builder",
+      "use": "可控机位与空间检查",
+      "url": "https://github.com/promptbyprompt/claude-blender-skill/blob/main/skill/SKILL.md",
+      "gitBlob": "533e1f5e826a286e7e9cae5e99202785dbf32009",
+      "local": "references/blender.md"
+    },
+    {
+      "name": "remotion-markup",
+      "use": "组件粒度与插值",
+      "url": "https://github.com/remotion-dev/skills/blob/main/skills/remotion-best-practices/remotion-markup/REFERENCE.md",
+      "gitBlob": "1b0c7d9133ae485569fdde512225e4a57cdf3f1d",
+      "local": "references/motion-design.md"
+    },
+    {
+      "name": "ffmpeg-video-editing-reference",
+      "use": "编码、轨道和时长校验",
+      "url": "https://github.com/cecil-ia-labs/ffmpeg-dev/blob/master/skills/ffmpeg-video-editing/references/video-editing-reference.md",
+      "gitBlob": "589762b25cf3583b681efa85f5b57eb251fec010",
+      "local": "references/quality.md"
+    },
+    {
+      "name": "remotion-best-practices",
+      "use": "Remotion 动效、时间轴与媒体",
+      "url": "https://github.com/remotion-dev/skills/blob/main/skills/remotion-best-practices/SKILL.md",
+      "gitBlob": "36883f9f9e3556f10ba705dd9a3bf49553c3885b",
+      "local": "references/remotion.md"
+    },
+    {
+      "name": "manimce-best-practices",
+      "use": "Manim CE 数学公式与推导",
+      "url": "https://github.com/adithya-s-k/manim_skill/blob/main/skills/manimce-best-practices/SKILL.md",
+      "gitBlob": "0f77bbaa9f1ffd6c875f250ccadd5e323d454580",
+      "local": "references/manim.md"
+    },
+    {
+      "name": "threejs-animation",
+      "use": "Three.js 关键帧、骨骼与混合",
+      "url": "https://github.com/CloudAI-X/threejs-skills/blob/main/skills/threejs-animation/SKILL.md",
+      "gitBlob": "63fc7daff2e375afe9f3588f1af9fea3eae9be06",
+      "local": "references/threejs.md"
+    },
+    {
+      "name": "anime-character-in-code",
+      "use": "Clay 风格化角色与动画层",
+      "url": "https://github.com/andrewtdiz/anime-pilot/blob/mainline/.claude/skills/anime-character-in-code/SKILL.md",
+      "gitBlob": "4d197d36dbf60bba8f9877162a5ed0ea83974be2",
+      "local": "references/visual-style.md"
+    },
+    {
+      "name": "excalidraw",
+      "use": "Excalidraw 分镜布局与示意图",
+      "url": "https://github.com/alexanderop/excalidraw-skill/blob/main/SKILL.md",
+      "gitBlob": "8e871f5235f6f8aac70d1c239f2f9e4cb9227337",
+      "local": "references/directing.md"
+    },
+    {
+      "name": "video-edit",
+      "use": "素材剪辑和节奏",
+      "url": "https://github.com/OpenMontageInc/OpenMontage/blob/main/.agents/skills/video-edit/SKILL.md",
+      "gitBlob": "e4a33321b7bb210e5c31d6e620e5c6219b1a77b9",
+      "local": "references/audio.md"
+    },
+    {
+      "name": "ffmpeg-video-editing",
+      "use": "FFmpeg 格式转换及拼接",
+      "url": "https://github.com/cecil-ia-labs/ffmpeg-dev/blob/master/skills/ffmpeg-video-editing/SKILL.md",
+      "gitBlob": "2727eb01d66a567bc598286cf952e739272b760f",
+      "local": "references/quality.md"
+    },
+    {
+      "name": "remotion-docs",
+      "use": "查阅 Remotion API 与示例",
+      "url": "https://github.com/remotion-dev/remotion/blob/main/packages/skills/skills/remotion-docs/SKILL.md",
+      "gitBlob": "c8bd2a8350ba08673d12ae9d95a21106b4dfe92a",
+      "local": "references/remotion.md"
+    }
+  ]
+}

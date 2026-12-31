@@ -1,0 +1,25 @@
+{
+  "name": "code2video-starter",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio Video.tsx",
+    "render": "remotion render Video.tsx Film out/final.mp4 --codec=h264 --concurrency=5",
+    "still": "remotion still Video.tsx Film out/frame.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.552",
+    "@remotion/cli": "4.0.552",
+    "@remotion/renderer": "4.0.552",
+    "@remotion/media": "4.0.552",
+    "remotion": "4.0.552",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.2"
+  }
+}

@@ -1,0 +1,100 @@
+<!doctype html><meta charset="utf-8"><title>Daybreak</title>
+<script type="module">
+import * as T from './three.module.js';
+const gpu=new T.WebGLRenderer({preserveDrawingBuffer:true,alpha:false});
+const {width,height,frames}=window.film; gpu.setSize(width,height); document.body.appendChild(gpu.domElement);
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,2);camera.position.z=1;
+const surface=new T.ShaderMaterial({
+ uniforms:{clock:{value:0},screenSize:{value:new T.Vector2(width,height)}},
+ vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`
+uniform float clock; uniform vec2 screenSize;
+float hash(vec2 p){
+ vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
+float noise(vec2 p){
+ vec2 a=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+1.),f.x),f.y);
+}
+float fb(vec2 p){
+ float s=0.,w=.51;
+ for(int i=0;i<8;++i){s+=w*noise(p);p=mat2(1.63,-1.26,1.26,1.63)*p+11.74;w*=.505;}
+ return s;
+}
+float stars(vec2 p,float scale,float size,float key){
+ vec2 u=p*scale+key;
+ vec2 j=floor(u);
+ float n=hash(j),w=hash(j+45.);
+ vec2 delta=(fract(u)-.17-.66*vec2(hash(j+11.),hash(j+27.)))*(720./scale)/size;
+ float d=dot(delta,delta);
+ float bright=n*n*n*(.8+.2*sin(w*47.+clock*(.7+2.*n)));
+ return bright*(exp(-d*1.45)+.14*exp(-.08*d));
+}
+float meteor(vec2 p,vec2 start,float birth,float speed){
+ float t=(clock-birth)*speed;
+ if(t<=0.||t>=1.)return 0.;
+ vec2 v=normalize(vec2(-1.,-.46)),u=p-start-t*v*.68;
+ float x=dot(u,v), y=dot(u,vec2(-v.y,v.x));
+ return sin(t*3.14159)*(2.*exp(-dot(u,u)*84000.)+smoothstep(-.22,.0,x)*(1.-smoothstep(0.,.002,x))*(exp(-abs(y)*1500.)+.18*exp(-abs(y)*320.)));
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/screenSize.y-vec2(.5*(screenSize.x/screenSize.y-1280./720.),0.);
+ float t=clock/8.,rise=smoothstep(.05,.95,t);
+ vec2 center=vec2(1.93-.05*t,-1.06-.035*t);
+ float radius=1.62+.042*t;
+ vec2 d=uv-center;
+ float h=length(d)-radius;
+ float sx=1.48-.084*t;
+ vec2 sun=vec2(sx,center.y+sqrt(radius*radius-pow(center.x-sx,2.))-.022+.058*rise);
+ vec2 v=uv-sun;
+ float r=length(v);
+ float corona=.16+.84*smoothstep(.02,.90,t);
+ vec3 ink=vec3(.019,.028,.090),ice=vec3(.21,.75,1.18),amber=vec3(1.,.51,.21),gold=vec3(1.,.79,.51);
+ vec3 col;
+ if(h>-.001){
+  vec2 p=uv-vec2(.029,.009)*t;
+  float cloud=fb(4.5*p+vec2(22.2,51.3));
+  float s=p.y-.52*p.x-.125+.34*(cloud-.48);
+  float fog=fb(p*12.2+cloud*.7);
+  float band=exp(-s*s*32.);
+  float deep=exp(-s*s*120.)*smoothstep(.37,.8,fog);
+  col=ink+vec3(.057,.066,.158)*cloud;
+  col+=vec3(.102,.067,.24)*band*(.45+cloud)*fog*2.;
+  col+=mix(vec3(.3,.42,.58),vec3(.76,.32,.31),cloud)*deep*(.2+fog);
+  col*=1.-band*max(0.,cloud-.46)*2.3;
+  float dust=stars(p,191.,.56,32.2)*.48+stars(p,89.,.59,4.5)*.7;
+  float points=stars(p,29.,1.,1.3)+stars(p,10.,1.53,42.7)*1.3;
+  col+=vec3(.75,.88,1.)*(points+dust*(.31+3.1*deep+band*.5));
+  col+=ice*(meteor(uv,vec2(1.32,1.1),.25,1.06)+meteor(uv,vec2(1.67,1.06),3.05,.95)+meteor(uv,vec2(1.92,1.13),5.6,1.27));
+  col+=ice*(.63*exp(-max(h,0.)*85.)+.17*exp(-max(h,0.)*23.));
+ } else {
+  float z=sqrt(max(.0,radius*radius-dot(d,d)));
+  vec2 ground=vec2(atan(d.x,d.y),z)*vec2(1.52,.72)+vec2(19.+t*.036,17.);
+  float land=fb(ground*5.5);
+  float field=fb(ground*22.);
+  float wisps=fb(ground*vec2(11.,18.)+vec2(land*.96,field*.19)+.02*t);
+  float cloud=smoothstep(.4,.79,wisps)*(.38+field);
+  float cities=smoothstep(.45,.68,land)*smoothstep(.43,.69,field)*pow(noise(ground*360.),5.);
+  float night=exp(h*7.);
+  col=mix(ink,vec3(.015,.095,.26),night);
+  col+=vec3(.22,.61,1.)*night*(.47+cloud)*exp(h*41.);
+  col+=vec3(.28,.34,.54)*cloud*(.3+night);
+  col+=gold*cities*4.5*(1.-cloud);
+  col+=amber*(field+cloud)*exp(-abs(v.x)*12.+h*12.)*.87*corona;
+ }
+ col+=vec3(.48,.84,1.)*exp(-abs(h)*540.);
+ col+=amber*corona*(.58*exp(-r*5.)+.24*exp(-r*15.));
+ col+=gold*corona*exp(-abs(h)*56.-abs(v.x)*7.)*.9;
+ col+=gold*corona*(2.1*exp(-r*42.)+2.1*exp(-abs(v.y)*720.-abs(v.x)*5.)+.33*exp(-abs(v.y)*166.-abs(v.x)*3.));
+ col+=vec3(1.,.92,.79)*(1.-smoothstep(.016,.018,r))*smoothstep(-.001,.001,h);
+ float safe=smoothstep(.35,1.42,uv.x)*smoothstep(.012,.34,uv.y);
+ col=mix(ink,col,.145+.855*safe);
+ col+=.013*(hash(gl_FragCoord.xy)-.5);
+ gl_FragColor=vec4(col,1.);
+}
+`});
+scene.add(new T.Mesh(new T.PlaneGeometry(2,2),surface));
+window.renderFrame=n=>{surface.uniforms.clock.value=n*8/frames;gpu.render(scene,camera);if(gpu.getContext().isContextLost())throw Error('WebGL context lost');return gpu.domElement.toDataURL()};
+</script>

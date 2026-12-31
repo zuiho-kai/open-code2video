@@ -1,0 +1,32 @@
+{
+  "title": "窗外是星海",
+  "audio": "score.m4a",
+  "theme": "orbit",
+  "titleColor": "#fff4d9",
+  "pricePerSecond": 1,
+  "spec": {"width":1280, "height":720, "fps":24, "seconds":30},
+  "palette": ["#ffbd78", "#b1b4ff", "#6af1df"],
+  "shots": [
+    {
+      "kind":"clip", "title":"教室里的烟花", "seconds":5, "src":"clips/shot_01.mp4",
+      "caption":"最后一道题，窗外响起了烟花。", "camera":"笔尖特写拉远 · 烟花点亮侧脸",
+      "cue":[14,89], "look":[26,90]
+    },
+    {
+      "kind":"clip", "title":"抬头看星海", "seconds":5, "src":"clips/shot_02.mp4",
+      "caption":"要把星空拍下来，每一秒都得花钱吗？", "camera":"指尖星光拉远 · 推向眼神",
+      "cue":[14,89], "look":[35,96]
+    },
+    {
+      "kind":"chart", "title":"2026 AI 视频成本对比", "seconds":12,
+      "caption":"同一条 30 秒短片，只计算视频生成费。", "camera":"锁定基线 · 三次重音起柱，末拍比差",
+      "bars":[{"label":"全片生成","seconds":30},{"label":"部分用代码","seconds":20},{"label":"只生成两镜","seconds":10}],
+      "cue":[14,44,74,164], "look":[65,200]
+    },
+    {
+      "kind":"quote", "title":"把想象留给镜头，\n把答案写进代码。", "seconds":8,
+      "src":"clips/orbit.mp4", "caption":"改数字、换颜色，不用重新生成镜头。", "camera":"广角掠过地平线 · 逐行显字",
+      "cue":[12,41,71], "look":[53,138]
+    }
+  ]
+}
